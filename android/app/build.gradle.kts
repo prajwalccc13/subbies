@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.subbies"
+    namespace = "com.prajwal.subbies"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

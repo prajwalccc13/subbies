@@ -86,4 +86,48 @@ void main() {
     expect(subscriptions.subscriptions, isEmpty);
     expect(await cloud.fetchAll(), hasLength(1)); // Safe in the account
   });
+
+  group('demo mode', () {
+    test('entering shows sample data; real data is untouched', () async {
+      final local = InMemorySubscriptionRepository([sub('a')]);
+      final (sync, subscriptions) =
+          build(local: local, cloud: InMemorySubscriptionRepository());
+      await sync.handleUserChanged(null);
+
+      await sync.enterDemo();
+
+      expect(sync.isDemo, isTrue);
+      expect(subscriptions.subscriptions.length, greaterThan(1));
+      expect(await local.fetchAll(), hasLength(1)); // Still just 'a'
+    });
+
+    test('changes in the demo are never saved', () async {
+      final local = InMemorySubscriptionRepository([sub('a')]);
+      final (sync, subscriptions) =
+          build(local: local, cloud: InMemorySubscriptionRepository());
+      await sync.handleUserChanged(null);
+      await sync.enterDemo();
+
+      await subscriptions.save(sub('added-in-demo'));
+      await sync.exitDemo();
+
+      expect(subscriptions.subscriptions.map((s) => s.id), ['a']);
+    });
+
+    test('signing in during the demo takes effect when it ends', () async {
+      final local = InMemorySubscriptionRepository([sub('a')]);
+      final cloud = InMemorySubscriptionRepository([sub('b')]);
+      final (sync, subscriptions) = build(local: local, cloud: cloud);
+      await sync.handleUserChanged(null);
+      await sync.enterDemo();
+
+      await sync.handleUserChanged('user-1'); // Signs in mid-demo
+      expect(sync.isDemo, isTrue); // Still in the demo
+      await sync.exitDemo();
+
+      // Real data is back: phone data moved into the account, as always.
+      expect(subscriptions.subscriptions, hasLength(2));
+      expect(await local.fetchAll(), isEmpty);
+    });
+  });
 }

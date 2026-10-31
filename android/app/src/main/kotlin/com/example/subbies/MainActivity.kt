@@ -1,4 +1,4 @@
-package com.example.subbies
+package com.prajwal.subbies
 
 import io.flutter.embedding.android.FlutterActivity
 
