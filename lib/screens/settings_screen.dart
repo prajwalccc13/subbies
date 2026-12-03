@@ -284,7 +284,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'Version 0.1.0 · Offline-first subscription tracker',
+                              'Version 0.1.1 · Subscription Tracker',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
