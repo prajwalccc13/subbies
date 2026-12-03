@@ -31,9 +31,14 @@ class LocalSubscriptionRepository implements SubscriptionRepository {
       onListen: () async {
         _watchers.add(controller);
         try {
-          controller.add(await fetchAll());
+          final items = await fetchAll();
+          if (_watchers.contains(controller) && !controller.isClosed) {
+            controller.add(items);
+          }
         } catch (error, stackTrace) {
-          controller.addError(error, stackTrace);
+          if (_watchers.contains(controller) && !controller.isClosed) {
+            controller.addError(error, stackTrace);
+          }
         }
       },
       onCancel: () {
@@ -62,7 +67,7 @@ class LocalSubscriptionRepository implements SubscriptionRepository {
   Future<void> delete(String id) async {
     final all = await fetchAll();
     all.removeWhere((s) => s.id == id);
-    await _writeAll;
+    await _writeAll(all);
     _notifyWatchers(all);
   }
 
@@ -73,8 +78,10 @@ class LocalSubscriptionRepository implements SubscriptionRepository {
   }
 
   void _notifyWatchers(List<Subscription> all) {
-    for (final watcher in _watchers) {
-      watcher.add([...all]);
+    for (final watcher in _watchers.toList()) {
+      if (!watcher.isClosed) {
+        watcher.add([...all]);
+      }
     }
   }
 

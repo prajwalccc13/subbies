@@ -86,6 +86,53 @@ void main() {
       );
       expect(s.daysUntilRenewal(DateTime(2026, 9, 20)), 0);
     });
+
+    test('leap-year Feb 29 yearly plan clamps to Feb 28 then returns to Feb 29', () {
+      final s = make(
+        priceCents: 12000,
+        cycle: BillingCycle.yearly,
+        start: DateTime(2024, 2, 29),
+      );
+      expect(s.nextRenewal(DateTime(2025, 1, 1)), DateTime(2025, 2, 28));
+      expect(s.nextRenewal(DateTime(2027, 3, 1)), DateTime(2028, 2, 29));
+    });
+
+    test('monthly plan on 30th clamps to Feb 28/29 and stays 30th elsewhere', () {
+      final s = make(
+        priceCents: 1000,
+        cycle: BillingCycle.monthly,
+        start: DateTime(2024, 1, 30),
+      );
+      expect(s.nextRenewal(DateTime(2024, 2, 1)), DateTime(2024, 2, 29));
+      expect(s.nextRenewal(DateTime(2024, 3, 1)), DateTime(2024, 3, 30));
+      expect(s.nextRenewal(DateTime(2025, 2, 1)), DateTime(2025, 2, 28));
+    });
+
+    test('chargeDatesBetween returns empty when range is inverted or paused', () {
+      final s = make(
+        priceCents: 1000,
+        cycle: BillingCycle.monthly,
+        start: DateTime(2026, 1, 15),
+      );
+      expect(
+        s.chargeDatesBetween(DateTime(2026, 5, 1), DateTime(2026, 4, 1)),
+        isEmpty,
+      );
+
+      final paused = Subscription(
+        id: '2',
+        name: 'Paused',
+        priceCents: 1000,
+        cycle: BillingCycle.monthly,
+        category: SubscriptionCategory.other,
+        startDate: DateTime(2026, 1, 15),
+        isPaused: true,
+      );
+      expect(
+        paused.chargeDatesBetween(DateTime(2026, 1, 1), DateTime(2026, 12, 31)),
+        isEmpty,
+      );
+    });
   });
 
   test('JSON round trip keeps every field', () {

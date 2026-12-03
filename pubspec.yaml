@@ -61,11 +61,10 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.8
 flutter:
-
-  # The following line ensures that the Material Icons font is
-  # included with your application, so that you can use the icons in
-  # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/logo.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -100,21 +99,21 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icon/icon.png"
-  remove_alpha_ios: true 
-  adaptive_icon_background: "#0E7C66"
-  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  image_path: "assets/logo.png"
+  remove_alpha_ios: true
+  adaptive_icon_background: "#F8D8BC"
+  adaptive_icon_foreground: "assets/logo.png"
   adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
 
 flutter_native_splash:
-  color: "#F2F3F5"
-  color_dark: "#111317"
-  image: assets/splash/splash.png
-  image_dark: assets/splash/splash.png
-  
+  color: "#FDF6EE"
+  color_dark: "#1C1411"
+  image: assets/logo.png
+  image_dark: assets/logo.png
+
   android_12:
-    image: assets/splash/splash_android12.png
-    icon_background_color: "#0E7C66"
-    icon_background_color_dark: "#0E7C66"
-    color: "#F2F3F5"
-    color_dark: "#111317"
+    image: assets/logo.png
+    icon_background_color: "#F8D8BC"
+    icon_background_color_dark: "#281D19"
+    color: "#FDF6EE"
+    color_dark: "#1C1411"

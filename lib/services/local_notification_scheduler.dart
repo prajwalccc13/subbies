@@ -24,14 +24,14 @@ class LocalNotificationScheduler implements ReminderScheduler {
       channelDescription: 'A heads-up the day before something renews or a free trial ends.',
       importance: Importance.high,
       priority: Priority.high,
-      color: Color(0xFF0E7C66),
+      color: Color(0xFFF27D65),
     ),
     iOS: DarwinNotificationDetails(),
   );
 
 
   Future<void> _ensureInitialized() async {
-    if(_initialized) return;
+    if (kIsWeb || _initialized) return;
 
     tz.initializeTimeZones();
     try {
@@ -57,6 +57,8 @@ class LocalNotificationScheduler implements ReminderScheduler {
 
   @override
   Future<bool> requestPermission() async {
+    if (kIsWeb) return false;
+    await _ensureInitialized();
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     if (android != null) {
@@ -74,6 +76,7 @@ class LocalNotificationScheduler implements ReminderScheduler {
 
   @override
   Future<void> scheduleFor(List<Subscription> subscriptions) async {
+    if (kIsWeb) return;
     await _ensureInitialized();
 
     // Simplest reliable approach: wipe all pending reminders, then
@@ -103,12 +106,14 @@ class LocalNotificationScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancelAll() async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.cancelAllPendingNotifications();
   }
 
   @override
   Future<void> sendTestNotification() async {
+    if (kIsWeb) return;
     await _ensureInitialized();
     await _plugin.zonedSchedule(
       id: _testNotificationId,

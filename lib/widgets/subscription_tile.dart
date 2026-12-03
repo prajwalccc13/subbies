@@ -9,7 +9,7 @@ import 'package:subbies/layout/app_layout.dart';
 
 
 class SubscriptionTile extends StatelessWidget {
-  const new({
+  const SubscriptionTile({
     super.key,
     required this.subscription,
     required this.today,
@@ -42,9 +42,9 @@ class SubscriptionTile extends StatelessWidget {
       statusColor = colors.onSurfaceVariant;
     } else if (onTrial) {
       status = switch (days) {
-        0 => 'Renews today',
-        1 => 'Renews tomorrow',
-        _ => 'Renews in $days days',
+        0 => 'Trial ends today',
+        1 => 'Trial ends tomorrow',
+        _ => 'Trial ends in $days days',
       };
       statusColor = trialColor(context);
       statusWeight = FontWeight.w700;
@@ -59,8 +59,6 @@ class SubscriptionTile extends StatelessWidget {
       statusColor = isSoon ? colors.primary : colors.onSurfaceVariant;
       statusWeight = isSoon ? FontWeight.w700 : null;
     }
-
-    final isSoon = days <= 3; 
 
     return Material(
       color: selected
@@ -105,8 +103,8 @@ class SubscriptionTile extends StatelessWidget {
                       Text(
                         status,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: isSoon ? colors.primary : colors.onSurfaceVariant,
-                          fontWeight: isSoon ? FontWeight.w700 : null,
+                          color: statusColor,
+                          fontWeight: statusWeight,
                         ),
                       ),
                     ],

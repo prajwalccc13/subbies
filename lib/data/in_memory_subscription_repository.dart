@@ -53,8 +53,10 @@ class InMemorySubscriptionRepository implements SubscriptionRepository {
   }
 
   void _notify() {
-    for (final watcher in _watchers) {
-      watcher.add([..._items]);
+    for (final watcher in _watchers.toList()) {
+      if (!watcher.isClosed) {
+        watcher.add([..._items]);
+      }
     }
   }
 

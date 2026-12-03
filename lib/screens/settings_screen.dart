@@ -3,7 +3,6 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +11,7 @@ import 'package:subbies/state/auth_controller.dart';
 import 'package:subbies/state/reminders_controller.dart';
 import 'package:subbies/state/settings_controller.dart';
 import 'package:subbies/layout/app_layout.dart';
+import 'package:subbies/widgets/brand_logo.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -150,17 +150,16 @@ class SettingsScreen extends StatelessWidget {
                                   onPressed: () => _confirmSignOut(context),
                                   child: const Text('Sign out'),
                                 ),
-
-                                const SizedBox(height: 8),
-                                TextButton(
-                                  onPressed: () => _deleteAccount(context),
-                                  style: TextButton.styleFrom(
-                                    foregroundColor: colors.error,
-                                    padding: EdgeInsets.zero,
-                                  ),
-                                  child: const Text('Delete account'),
-                                ),
                               ],
+                            ),
+                            const SizedBox(height: 4),
+                            TextButton(
+                              onPressed: () => _deleteAccount(context),
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.error,
+                                padding: EdgeInsets.zero,
+                              ),
+                              child: const Text('Delete account'),
                             ),
                           ],
                         )
@@ -259,6 +258,43 @@ class SettingsScreen extends StatelessWidget {
                           'sign in on. Only you can access it.'
                     : 'Stored on this device only. Nothing is sent anywhere.',
                 style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 32),
+
+              Text('About', style: headingStyle),
+              const SizedBox(height: 10),
+              Material(
+                color: colors.surfaceContainerLowest,
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const BrandLogo(size: 44),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Subbies',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Version 0.1.0 · Offline-first subscription tracker',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           );

@@ -3,40 +3,91 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:subbies/models/subscription.dart';
 
-
 const tabularFigures = [FontFeature.tabularFigures()];
 
+/// Core brand tokens for Subbies (Espresso Brown, Soft Coral, Warm Cream & Apricot).
+class AppBrandColors {
+  static const espresso = Color(0xFF3B2820);
+  static const deepEspresso = Color(0xFF1C1411);
+  static const elevatedEspresso = Color(0xFF281D19);
+  static const espressoInk = Color(0xFF2A1A14);
+
+  static const softCoral = Color(0xFFF27D65);
+  static const deepCoral = Color(0xFFC24F38);
+
+  static const warmCream = Color(0xFFFDF6EE);
+  static const warmIvory = Color(0xFFFFFBF7);
+  static const softApricot = Color(0xFFF8E5D3);
+  static const warmApricot = Color(0xFFFAD6B8);
+
+  static const warmMocha = Color(0xFF6E564B);
+  static const warmSand = Color(0xFFC9B5A8);
+}
+
 class AppTheme {
-
-  static final ThemeData light = _build(
-    ColorScheme.fromSeed(
-      seedColor: const Color(0xFF0E7C66),
-      brightness: Brightness.light,
-      primary: const Color(0xFF0E7C66), // Deep teal
-      surface: const Color(0xFFF2F3F5), // Cool light grey background
-      onSurface: const Color(0xFF15171C), // Near-black text
-      onSurfaceVariant: const Color(0xFF6A6F7A), // Grey secondary text
-      surfaceContainerLowest: Colors.white, // Panels
-      outlineVariant: const Color(0xFFE1E3E8), // Dividers
-    )
+  static final ColorScheme _lightScheme = ColorScheme.fromSeed(
+    seedColor: AppBrandColors.softCoral,
+    brightness: Brightness.light,
+  ).copyWith(
+    primary: AppBrandColors.espresso,
+    onPrimary: AppBrandColors.warmCream,
+    primaryContainer: AppBrandColors.warmApricot,
+    onPrimaryContainer: AppBrandColors.espresso,
+    secondary: AppBrandColors.softCoral,
+    onSecondary: AppBrandColors.espressoInk,
+    secondaryContainer: AppBrandColors.softApricot,
+    onSecondaryContainer: AppBrandColors.espresso,
+    tertiary: AppBrandColors.deepCoral,
+    onTertiary: AppBrandColors.warmIvory,
+    surface: AppBrandColors.warmCream,
+    onSurface: AppBrandColors.espresso,
+    onSurfaceVariant: AppBrandColors.warmMocha,
+    surfaceContainerLowest: AppBrandColors.warmIvory,
+    surfaceContainerLow: AppBrandColors.softApricot,
+    surfaceContainer: const Color(0xFFF5DEC9),
+    surfaceContainerHigh: AppBrandColors.warmApricot,
+    outline: const Color(0xFFBFA392),
+    outlineVariant: const Color(0xFFE8D4C3),
+    error: const Color(0xFFB83227),
+    onError: Colors.white,
   );
 
-  static final ThemeData dark = _build(
-    ColorScheme.fromSeed(
-      seedColor: const Color(0xFF3CCB9F),
-      brightness: Brightness.light,
-      primary: const Color(0xFF3CCB9F), // Brighter teal, readable on dark
-      onPrimary: const Color(0xFF06231B), // Dark text on teal buttons
-      surface: const Color(0xFF111317), // Deep charcoal background
-      onSurface: const Color(0xFFECEDEF),
-      onSurfaceVariant: const Color(0xFF9AA0AA),
-      surfaceContainerLowest: const Color(0xFF1A1D22), // Panels, slightly lighter
-      outlineVariant: const Color(0xFF2A2E35),
-    )
+  static final ColorScheme _darkScheme = ColorScheme.fromSeed(
+    seedColor: AppBrandColors.softCoral,
+    brightness: Brightness.dark,
+  ).copyWith(
+    primary: AppBrandColors.softCoral,
+    onPrimary: AppBrandColors.espressoInk,
+    primaryContainer: const Color(0xFF4A2B22),
+    onPrimaryContainer: AppBrandColors.warmApricot,
+    secondary: AppBrandColors.warmApricot,
+    onSecondary: AppBrandColors.espressoInk,
+    secondaryContainer: AppBrandColors.espresso,
+    onSecondaryContainer: AppBrandColors.warmCream,
+    tertiary: AppBrandColors.softCoral,
+    onTertiary: AppBrandColors.espressoInk,
+    surface: AppBrandColors.deepEspresso,
+    onSurface: AppBrandColors.warmCream,
+    onSurfaceVariant: AppBrandColors.warmSand,
+    surfaceContainerLowest: AppBrandColors.elevatedEspresso,
+    surfaceContainerLow: const Color(0xFF231915),
+    surfaceContainer: const Color(0xFF32241F),
+    surfaceContainerHigh: const Color(0xFF3D2C26),
+    outline: AppBrandColors.warmMocha,
+    outlineVariant: const Color(0xFF3D2D26),
+    error: const Color(0xFFF28B82),
+    onError: AppBrandColors.espressoInk,
   );
+
+  static final ThemeData light = _build(_lightScheme);
+  static final ThemeData dark = _build(_darkScheme);
 
   static ThemeData _build(ColorScheme colors) {
-    final base = ThemeData.light(useMaterial3: true).copyWith(
+    final isDark = colors.brightness == Brightness.dark;
+    final base = (isDark
+            ? ThemeData.dark(useMaterial3: true)
+            : ThemeData.light(useMaterial3: true))
+        .copyWith(
       colorScheme: colors,
       scaffoldBackgroundColor: colors.surface,
     );
@@ -52,10 +103,13 @@ class AppTheme {
       borderSide: BorderSide(color: colors.outlineVariant),
     );
 
+    final indicatorTint = AppBrandColors.softCoral.withValues(
+      alpha: isDark ? 0.22 : 0.24,
+    );
+
     return base.copyWith(
       textTheme: text,
 
-      // app Bar
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
         foregroundColor: colors.onSurface,
@@ -65,52 +119,82 @@ class AppTheme {
         titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
       ),
 
-      // Bottom Navigation Bar
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: colors.surface,
+      cardTheme: CardThemeData(
+        color: colors.surfaceContainerLowest,
         elevation: 0,
-        indicatorColor: colors.primary.withValues(alpha: 0.14),
-        labelTextStyle: WidgetStatePropertyAll(
-          text.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
         ),
       ),
 
-      // the side rail, styled to match the bottom bar.
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: isDark
+            ? AppBrandColors.elevatedEspresso
+            : AppBrandColors.softApricot.withValues(alpha: 0.65),
+        elevation: 0,
+        indicatorColor: indicatorTint,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected
+                ? (isDark ? AppBrandColors.softCoral : AppBrandColors.espresso)
+                : colors.onSurfaceVariant,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return text.labelMedium?.copyWith(
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+            color: selected ? colors.onSurface : colors.onSurfaceVariant,
+          );
+        }),
+      ),
+
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: colors.surface,
-        indicatorColor: colors.primary.withValues(alpha: 0.14),
-        selectedIconTheme: IconThemeData(color: colors.onSurface),
+        backgroundColor: isDark
+            ? AppBrandColors.elevatedEspresso
+            : AppBrandColors.softApricot.withValues(alpha: 0.55),
+        indicatorColor: indicatorTint,
+        selectedIconTheme: IconThemeData(
+          color: isDark ? AppBrandColors.softCoral : AppBrandColors.espresso,
+        ),
         unselectedIconTheme: IconThemeData(color: colors.onSurfaceVariant),
-        selectedLabelTextStyle:
-            text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
+        selectedLabelTextStyle: text.labelLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: colors.onSurface,
+        ),
         unselectedLabelTextStyle:
             text.labelLarge?.copyWith(color: colors.onSurfaceVariant),
       ),
 
-      // Divider 
       dividerTheme: DividerThemeData(
         color: colors.outlineVariant,
         thickness: 1,
         space: 1,
       ),
 
-      // Input Decoration
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colors.surfaceContainerLowest,
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: BorderSide(color: colors.primary, width: 1.5),
+          borderSide: const BorderSide(
+            color: AppBrandColors.softCoral,
+            width: 1.8,
+          ),
         ),
       ),
 
-      // FilledButtonTheme
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
           minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          // Built from our text theme so the button keeps the Manrope font.
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           textStyle: text.labelLarge?.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.w700,
@@ -118,48 +202,77 @@ class AppTheme {
         ),
       ),
 
-      // Segmented Button
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.onSurface,
+          side: BorderSide(color: colors.outlineVariant),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+
+      chipTheme: base.chipTheme.copyWith(
+        selectedColor: isDark
+            ? AppBrandColors.softCoral.withValues(alpha: 0.24)
+            : AppBrandColors.warmApricot,
+        backgroundColor: colors.surfaceContainerLowest,
+        side: BorderSide(color: colors.outlineVariant),
+        labelStyle: text.labelLarge?.copyWith(color: colors.onSurface),
+      ),
+
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
-          // Selected segment is "inverted": dark in light mode and vice versa.
-          selectedBackgroundColor: colors.onSurface,
-          selectedForegroundColor: colors.surface,
+          selectedBackgroundColor: colors.primary,
+          selectedForegroundColor: colors.onPrimary,
+          foregroundColor: colors.onSurface,
           side: BorderSide(color: colors.outlineVariant),
         ),
       ),
 
-      // Floating Action Button
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return isDark ? AppBrandColors.espressoInk : Colors.white;
+          }
+          return colors.onSurfaceVariant;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppBrandColors.softCoral;
+          }
+          return colors.surfaceContainer;
+        }),
+      ),
+
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: colors.onSurface,
-        foregroundColor: colors.surface,
-        elevation: 0,
+        backgroundColor: AppBrandColors.softCoral,
+        foregroundColor: AppBrandColors.espressoInk,
+        elevation: 1,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
-
 }
 
 extension CategoryColor on SubscriptionCategory {
   Color get color => switch (this) {
-    SubscriptionCategory.entertainment => const Color(0xFFE0654E),
-        SubscriptionCategory.music => const Color(0xFF7C5CD6),
-        SubscriptionCategory.productivity => const Color(0xFF3A7BD5),
-        SubscriptionCategory.utilities => const Color(0xFF7D8591),
-        SubscriptionCategory.health => const Color(0xFF2FA37A),
-        SubscriptionCategory.other => const Color(0xFFC58B2B),
-  };
+        SubscriptionCategory.entertainment => const Color(0xFFF27D65),
+        SubscriptionCategory.music => const Color(0xFFB56576),
+        SubscriptionCategory.productivity => const Color(0xFF4A7C7E),
+        SubscriptionCategory.utilities => const Color(0xFF8C705F),
+        SubscriptionCategory.health => const Color(0xFF5D9B74),
+        SubscriptionCategory.other => const Color(0xFFD99A4E),
+      };
 }
 
 extension SubscriptionColor on Subscription {
-  Color get color => 
-    brandColor != null ? Color(brandColor!) : category.color;
+  Color get color =>
+      brandColor != null ? Color(brandColor!) : category.color;
 }
 
-
-Color trialColor(BuildContext context) => 
-  Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFF0B054)
-    : const Color(0xFF9A5B00);
-
-
+/// High-contrast highlight color for free trial countdowns and alerts.
+Color trialColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? AppBrandColors.softCoral
+        : AppBrandColors.deepCoral;

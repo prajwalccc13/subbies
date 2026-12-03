@@ -16,6 +16,8 @@ class SubscriptionsController extends ChangeNotifier {
   final DateTime Function() _clock;
 
   StreamSubscription<List<Subscription>>? _watching;
+  Completer<void>? _pendingFirstData;
+  bool _disposed = false;
 
   List<Subscription> _subscriptions = [];
   bool _isLoading = true;
@@ -37,28 +39,39 @@ class SubscriptionsController extends ChangeNotifier {
   /// Listens to the repository's stream. The Future it returns finishes
   /// when the FIRST list arrives, so callers can `await` "loaded".
   Future<void> _watch(SubscriptionRepository repository) {
+    if (_disposed) return Future.value();
     _watching?.cancel(); // Stop listening to the old one, if any
+    if (_pendingFirstData != null && !_pendingFirstData!.isCompleted) {
+      _pendingFirstData!.complete();
+    }
     _isLoading = true;
-    notifyListeners();
+    _safeNotify();
 
     final firstData = Completer<void>();
+    _pendingFirstData = firstData;
 
     _watching = repository.watchAll().listen(
       (items) {
+        if (_disposed) return;
         _subscriptions = [...items];
         _isLoading = false;
-        notifyListeners();
+        _safeNotify();
         if (!firstData.isCompleted) firstData.complete();
       },
       onError: (Object error) {
+        if (_disposed) return;
         debugPrint('Could not load subscriptions: $error');
         _isLoading = false;
-        notifyListeners();
+        _safeNotify();
         if (!firstData.isCompleted) firstData.complete();
       },
     );
 
     return firstData.future;
+  }
+
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
   }
 
 
@@ -129,7 +142,7 @@ class SubscriptionsController extends ChangeNotifier {
     } else {
       _subscriptions[index] = subscription;
     }
-    notifyListeners();
+    _safeNotify();
     try {
       await _repository.upsert(subscription);
     } catch (error) {
@@ -139,7 +152,7 @@ class SubscriptionsController extends ChangeNotifier {
 
   Future<void> delete(Subscription subscription) async {
     _subscriptions.removeWhere((s) => s.id == subscription.id);
-    notifyListeners();
+    _safeNotify();
     try {
       await _repository.delete(subscription.id);
     } catch (error) {
@@ -150,7 +163,11 @@ class SubscriptionsController extends ChangeNotifier {
   // stop listening when the controller is thrown away.
   @override
   void dispose() {
+    _disposed = true;
     _watching?.cancel();
+    if (_pendingFirstData != null && !_pendingFirstData!.isCompleted) {
+      _pendingFirstData!.complete();
+    }
     super.dispose();
   }
 

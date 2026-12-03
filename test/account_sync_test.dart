@@ -130,4 +130,77 @@ void main() {
       expect(await local.fetchAll(), isEmpty);
     });
   });
+
+  group('migration edge cases', () {
+    test('preserves paused and trial flags when migrating to cloud', () async {
+      final pausedSub = Subscription(
+        id: 'p1',
+        name: 'Paused Gym',
+        priceCents: 4500,
+        cycle: BillingCycle.monthly,
+        category: SubscriptionCategory.health,
+        startDate: DateTime(2026, 1, 1),
+        isPaused: true,
+      );
+      final trialSub = Subscription(
+        id: 't1',
+        name: 'Trial App',
+        priceCents: 999,
+        cycle: BillingCycle.monthly,
+        category: SubscriptionCategory.productivity,
+        startDate: DateTime(2026, 12, 10),
+        isFreeTrial: true,
+      );
+      final local = InMemorySubscriptionRepository([pausedSub, trialSub]);
+      final cloud = InMemorySubscriptionRepository();
+      final (sync, _) = build(local: local, cloud: cloud);
+
+      await sync.handleUserChanged('user-1');
+
+      final migrated = await cloud.fetchAll();
+      expect(migrated, hasLength(2));
+      expect(migrated.firstWhere((s) => s.id == 'p1').isPaused, isTrue);
+      expect(migrated.firstWhere((s) => s.id == 't1').isFreeTrial, isTrue);
+      expect(await local.fetchAll(), isEmpty);
+    });
+
+    test('partial failure marks migration pending and succeeds on retry', () async {
+      final local = InMemorySubscriptionRepository([sub('a'), sub('b')]);
+      final cloud = _FlakyRepository(failOnUpsertCount: 2);
+      final subscriptions = SubscriptionsController(local);
+      final sync = AccountSync(
+        subscriptions: subscriptions,
+        localRepository: local,
+        cloudRepositoryFor: (_) => cloud,
+      );
+
+      await sync.handleUserChanged('user-1');
+
+      // Second upsert failed: local items are preserved for retry.
+      expect(sync.hasPendingMigration, isTrue);
+      expect(await local.fetchAll(), hasLength(2));
+
+      // Retrying succeeds without duplicating 'a'.
+      await sync.retryPendingMigration();
+      expect(sync.hasPendingMigration, isFalse);
+      expect(await local.fetchAll(), isEmpty);
+      expect((await cloud.fetchAll()).map((s) => s.id), unorderedEquals(['a', 'b']));
+    });
+  });
+}
+
+class _FlakyRepository extends InMemorySubscriptionRepository {
+  _FlakyRepository({required this.failOnUpsertCount});
+
+  final int failOnUpsertCount;
+  int _upserts = 0;
+
+  @override
+  Future<void> upsert(Subscription subscription) async {
+    _upserts++;
+    if (_upserts == failOnUpsertCount) {
+      throw Exception('Transient network error');
+    }
+    return super.upsert(subscription);
+  }
 }

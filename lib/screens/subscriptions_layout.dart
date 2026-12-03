@@ -18,6 +18,7 @@ import 'package:subbies/layout/app_layout.dart';
 import 'package:subbies/screens/edit_subscription_screen.dart';
 import 'package:subbies/screens/subscriptions_screen.dart';
 import 'package:subbies/state/subscriptions_controller.dart';
+import 'package:subbies/widgets/brand_logo.dart';
 
 /// Wraps everything in the Subscriptions tab.
 /// `child` is whatever the router decided to show for the current URL.
@@ -104,8 +105,7 @@ class _NothingSelected extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.receipt_long_outlined,
-                  size: 48, color: colors.onSurfaceVariant),
+              const BrandLogo(size: 56),
               const SizedBox(height: 16),
               Text(
                 'Pick a subscription',

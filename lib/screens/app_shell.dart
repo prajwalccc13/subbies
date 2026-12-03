@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:subbies/services/account_sync.dart';
 
 import 'package:subbies/layout/app_layout.dart';
+import 'package:subbies/widgets/brand_logo.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -115,37 +116,9 @@ class _Brand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    final tile = Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: colors.primary,
-        borderRadius: BorderRadius.circular(11),
-      ),
-      child: Icon(Icons.autorenew_rounded, color: colors.onPrimary, size: 22),
-    );
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 20),
-      child: extended
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                tile,
-                const SizedBox(width: 12),
-                Text(
-                  'Subbies',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ],
-            )
-          : tile,
+      child: BrandLogo(size: 36, showWordmark: extended),
     );
   }
 }

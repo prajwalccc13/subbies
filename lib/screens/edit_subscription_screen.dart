@@ -71,15 +71,22 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
   void dispose() {
     _nameController.dispose();
     _priceController.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
   Future<void> _pickDate() async {
+    final firstDate = DateTime(2000);
+    final defaultLast = DateTime.now().add(const Duration(days: 365 * 2));
+    final lastDate =
+        _startDate.isAfter(defaultLast) ? _startDate : defaultLast;
+    final initialDate =
+        _startDate.isBefore(firstDate) ? firstDate : _startDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _startDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && mounted) setState(() => _startDate = picked);
   }
@@ -140,7 +147,6 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
     );
 
     final controller = context.read<SubscriptionsController>();
-    Navigator.of(context).pop();
     _close();
     await controller.save(subscription);
   }
@@ -172,7 +178,7 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
 
     if (confirmed != true || !mounted) return;
     final controller = context.read<SubscriptionsController>();
-    Navigator.of(context).pop();
+    _close();
     await controller.delete(existing);
   }
 
@@ -345,7 +351,7 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
                     child: Column(
                       children: [
                         SwitchListTile(
-                          title: const Text('Free Trail'),
+                          title: const Text('Free trial'),
                           subtitle: const Text(
                             'Nothing is charged until it ends.',
                           ),
@@ -365,6 +371,7 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 20),
 
                   _FieldLabel(
                     _isFreeTrial ? 'Trial ends on' : 'First charged on',
@@ -392,7 +399,7 @@ class _EditSubscriptionScreenState extends State<EditSubscriptionScreen> {
 
                   Text(
                     _isFreeTrial
-                        ? 'first payment on this date unless you cancel.'
+                        ? 'First payment on this date unless you cancel.'
                         : 'Used to work out when it renews next.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,

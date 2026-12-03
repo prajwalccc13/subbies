@@ -19,6 +19,7 @@ class AuthController extends ChangeNotifier {
     this._deleteUserData,
   }) {
     _authChanges = _auth.authStateChanges().listen((user) {
+      if (_disposed) return;
       _user = user;
       notifyListeners();
     });
@@ -28,6 +29,7 @@ class AuthController extends ChangeNotifier {
   final Future<void> Function(String userId)? _deleteUserData;
   late final StreamSubscription<User?> _authChanges;
   User? _user;
+  bool _disposed = false;
 
   bool get isSignedIn => _user != null;
   String? get userId => _user?.uid; // A unique id Firebase gives each user
@@ -105,6 +107,7 @@ class AuthController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _authChanges.cancel();
     super.dispose();
   }

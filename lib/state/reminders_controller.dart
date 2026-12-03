@@ -32,6 +32,7 @@ class RemindersController extends ChangeNotifier {
   final bool Function()? _isDemo;
 
   bool _enabled = false;
+  bool _disposed = false;
   bool get enabled => _enabled;
 
   Future<void> _queue = Future.value();
@@ -47,7 +48,7 @@ class RemindersController extends ChangeNotifier {
     } catch (error) {
       debugPrint('Could not load reminder setting: $error');
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     await _sync();
   }
 
@@ -60,7 +61,7 @@ class RemindersController extends ChangeNotifier {
     }
 
     _enabled = value;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       await _settings.saveRemindersEnabled(value);
     } catch (error) {
@@ -87,6 +88,7 @@ class RemindersController extends ChangeNotifier {
   }
 
   Future<void> _runSync() async {
+    if (_disposed) return;
     // Don't schedule from a half-loaded list.
     if (_subscriptions.isLoading) return;
 
@@ -109,6 +111,7 @@ class RemindersController extends ChangeNotifier {
   // Stop listening when this controller is thrown away.
   @override
   void dispose() {
+    _disposed = true;
     _subscriptions.removeListener(_onSubscriptionsChanged);
     super.dispose();
   }

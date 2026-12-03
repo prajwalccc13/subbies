@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:subbies/state/auth_controller.dart';
+import 'package:subbies/widgets/brand_logo.dart';
 import 'package:subbies/widgets/field_label.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -98,8 +99,13 @@ class _AuthScreenState extends State<AuthScreen> {
           // password managers can fill in the email AND password at once.
           child: AutofillGroup(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: BrandLogo(size: 56, showWordmark: true),
+                ),
+                const SizedBox(height: 20),
                 Text(
                   _isCreatingAccount
                       ? 'Back up your subscriptions and use Subbies on all '

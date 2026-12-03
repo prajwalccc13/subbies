@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:subbies/layout/app_layout.dart';
 import 'package:subbies/models/subscription.dart';
 import 'package:subbies/state/subscriptions_controller.dart';
 import 'package:subbies/theme/app_theme.dart';
 import 'package:subbies/utils/money.dart';
 import 'package:subbies/widgets/animated_amount.dart';
+import 'package:subbies/widgets/brand_logo.dart';
 import 'package:subbies/widgets/subscription_tile.dart';
 import 'package:subbies/services/account_sync.dart';
 
@@ -122,11 +124,17 @@ class _SummaryHeader extends StatelessWidget {
       summary = '${formatCents(yearlyCents)} a year across $chargingCount $noun.';
     }
 
+    final showMobileBrand = !AppLayout.of(context).usesRail;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showMobileBrand) ...[
+            const BrandLogo(size: 30, showWordmark: true),
+            const SizedBox(height: 20),
+          ],
           Text(
             'Monthly spend',
             style: theme.textTheme.bodyMedium
@@ -272,12 +280,8 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.autorenew, 
-            size: 40,
-            color: colors.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16,),
+          const BrandLogo(size: 56),
+          const SizedBox(height: 16),
           Text(
             'No subscriptions yet',
             style: theme.textTheme.titleMedium

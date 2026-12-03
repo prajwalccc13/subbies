@@ -8,6 +8,7 @@ class SettingsController extends ChangeNotifier {
   final SettingsRepository _repository;
 
   ThemeMode _themeMode = ThemeMode.system;
+  bool _disposed = false;
   ThemeMode get themeMode => _themeMode;
 
   Future<void> load() async {
@@ -16,18 +17,24 @@ class SettingsController extends ChangeNotifier {
     } catch (error) {
       debugPrint('Could not load settings: $error');
     }
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
     if (mode == _themeMode) return;
     _themeMode = mode;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     try {
       await _repository.saveThemeMode(mode);
     } catch (error) {
       debugPrint('Could not save theme: $error');
     }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 

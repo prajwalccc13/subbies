@@ -124,13 +124,13 @@ class Subscription {
   factory Subscription.fromJson(Map<String, dynamic> json) => Subscription(
     id: json['id'] as String,
     name: json['name'] as String,
-    priceCents: json['priceCents'] as int,
+    priceCents: (json['priceCents'] as num).toInt(),
     cycle: BillingCycle.values.byName(json['cycle'] as String),
     category: SubscriptionCategory.values.byName(json['category'] as String),
     startDate: DateTime.parse(json['startDate'] as String),
     isFreeTrial: json['isFreeTrial'] as bool? ?? false,
     isPaused: json['isPaused'] as bool? ?? false,
-    brandColor: json['brandColor'] as int?,
+    brandColor: (json['brandColor'] as num?)?.toInt(),
   );
 
   /// every charge date from [from] to [to] (both days included),
@@ -140,6 +140,7 @@ class Subscription {
 
     final start = DateTime(from.year, from.month, from.day);
     final end = DateTime(to.year, to.month, to.day);
+    if (start.isAfter(end)) return const [];
     final dates = <DateTime>[];
 
     // `for (var n = 0; ; n++)` has no stop condition of its own: it runs
