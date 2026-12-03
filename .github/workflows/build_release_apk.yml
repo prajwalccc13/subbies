@@ -3,6 +3,11 @@
 # Trigger: Manual only via GitHub Actions -> "Build Release APK" -> "Run workflow".
 # Does NOT run on push/PR and does NOT publish a GitHub Release.
 #
+# Flutter is PINNED to the same version used locally (FLUTTER_VERSION below).
+# This keeps CI reproducible: a new Flutter stable release can no longer break
+# the build with new lints or new Gradle/AGP minimums. When you upgrade Flutter
+# locally (`flutter upgrade`), update FLUTTER_VERSION to match.
+#
 # Optional Release Signing Secrets (Settings -> Secrets and variables -> Actions):
 #   - KEYSTORE_BASE64 : Base64-encoded Android release keystore (.jks / .keystore)
 #                       e.g. `base64 -w 0 upload-keystore.jks`
@@ -29,31 +34,47 @@ on:
         default: ''
         type: string
 
+env:
+  FLUTTER_VERSION: '3.47.7'
+  JAVA_VERSION: '17'
+
+concurrency:
+  group: build-release-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Set up JDK 17
+      - name: Set up JDK
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
+
+      - name: Show toolchain versions
+        run: |
+          flutter --version
+          java -version
 
       - name: Install dependencies
         run: flutter pub get
 
       - name: Analyze code
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
 
       - name: Run unit tests
         run: flutter test
@@ -67,15 +88,15 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$STORE_PASSWORD" ]; then
             echo "Release signing secrets detected; configuring android/key.properties."
-            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
-            cat <<EOF > android/key.properties
-          storePassword=$STORE_PASSWORD
-          keyPassword=$KEY_PASSWORD
-          keyAlias=$KEY_ALIAS
-          storeFile=upload-keystore.jks
-          EOF
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > android/app/upload-keystore.jks
+            {
+              echo "storePassword=$STORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storeFile=upload-keystore.jks"
+            } > android/key.properties
           else
-            echo "Signing secrets not fully configured; falling back to debug-signed release APK."
+            echo "::warning::Signing secrets not fully configured; building a debug-signed release APK."
           fi
 
       - name: Build release APK
@@ -93,7 +114,7 @@ jobs:
           flutter build "${ARGS[@]}"
 
       - name: Upload release APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: subbies-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
